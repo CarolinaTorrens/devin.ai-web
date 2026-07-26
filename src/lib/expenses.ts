@@ -1,17 +1,16 @@
 import type { Category, Expense, ExpenseDraft, Period } from '../types'
-import { CATEGORIES } from '../types'
 import { isIsoDate, isWithinRange, periodRange } from './dates'
+import { hasCategory } from './categories'
 
 export interface ValidationResult {
   errors: Partial<Record<'amount' | 'category' | 'date', string>>
   valid: boolean
 }
 
-export function validateDraft(draft: {
-  amount: string
-  category: string
-  date: string
-}): ValidationResult {
+export function validateDraft(
+  draft: { amount: string; category: string; date: string },
+  categories: readonly Category[],
+): ValidationResult {
   const errors: ValidationResult['errors'] = {}
 
   const amount = Number(draft.amount.replace(',', '.'))
@@ -21,7 +20,7 @@ export function validateDraft(draft: {
     errors.amount = 'El importe debe ser mayor que 0'
   }
 
-  if (!CATEGORIES.includes(draft.category as Category)) {
+  if (!hasCategory(categories, draft.category)) {
     errors.category = 'Selecciona una categoría'
   }
 

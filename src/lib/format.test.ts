@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { formatCurrency, formatPercent } from './format'
 
 describe('formatCurrency', () => {
-  it('always shows two decimals and the euro symbol', () => {
+  it('defaults to euros', () => {
     expect(formatCurrency(5)).toMatch(/5,00/)
     expect(formatCurrency(5)).toContain('€')
     expect(formatCurrency(12345.5)).toMatch(/12\.345,50/)
@@ -11,6 +11,17 @@ describe('formatCurrency', () => {
   it('formats zero and negative amounts', () => {
     expect(formatCurrency(0)).toMatch(/0,00/)
     expect(formatCurrency(-3.2)).toMatch(/3,20/)
+  })
+
+  it('uses the requested currency', () => {
+    expect(formatCurrency(5, 'USD')).toContain('US$')
+    expect(formatCurrency(5, 'GBP')).toContain('GBP')
+    expect(formatCurrency(5, 'MXN')).toMatch(/5,00/)
+  })
+
+  it("follows each currency's fraction digits", () => {
+    expect(formatCurrency(1500, 'JPY')).not.toMatch(/,00/)
+    expect(formatCurrency(1500, 'EUR')).toMatch(/,00/)
   })
 })
 

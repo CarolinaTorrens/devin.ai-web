@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { saveExpenses } from './lib/storage'
+import { loadSettings, saveSettings } from './lib/settings'
 import { makeExpense } from './test/factories'
 
 const TODAY = new Date(2026, 6, 15)
@@ -113,6 +114,69 @@ describe('App', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Periodo siguiente' }))
     expect(screen.getByText('Total del periodo').nextSibling).toHaveTextContent('25,00')
+  })
+
+  it('formats every amount in the selected currency', async () => {
+    saveExpenses([makeExpense({ amount: 10, date: '2026-07-15' })])
+    render(<App />)
+    expect(screen.getByText('Total del periodo').nextSibling).toHaveTextContent('€')
+
+    await userEvent.click(screen.getByRole('button', { name: /Ajustes/ }))
+    await userEvent.selectOptions(screen.getByLabelText('Moneda'), 'USD')
+
+    expect(screen.getByText('Total del periodo').nextSibling).toHaveTextContent('US$')
+    expect(within(screen.getByRole('list', { name: 'Gastos' })).getByText(/US\$/)).toBeInTheDocument()
+    expect(loadSettings().currency).toBe('USD')
+  })
+
+  it('offers Ahorro as a category out of the box', async () => {
+    render(<App />)
+    await addExpense('50', 'Ahorro')
+
+    expect(screen.getByRole('list', { name: 'Gastos' })).toHaveTextContent('Ahorro')
+  })
+
+  it('adds a category and lets it be used for a new expense', async () => {
+    render(<App />)
+
+    await userEvent.click(screen.getByRole('button', { name: /Ajustes/ }))
+    await userEvent.type(screen.getByLabelText('Nueva categoría'), 'Mascotas')
+    await userEvent.click(screen.getByRole('button', { name: 'Añadir' }))
+
+    expect(loadSettings().categories).toContain('Mascotas')
+    await addExpense('15', 'Mascotas')
+    expect(screen.getByRole('list', { name: 'Gastos' })).toHaveTextContent('Mascotas')
+  })
+
+  it('deletes an unused category and keeps it out of the form', async () => {
+    render(<App />)
+
+    await userEvent.click(screen.getByRole('button', { name: /Ajustes/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Borrar categoría Ahorro' }))
+
+    expect(loadSettings().categories).not.toContain('Ahorro')
+    expect(
+      within(screen.getByLabelText('Categoría')).queryByRole('option', { name: 'Ahorro' }),
+    ).toBeNull()
+  })
+
+  it('refuses to delete a category that still has expenses', async () => {
+    render(<App />)
+    await addExpense('50', 'Ahorro')
+
+    await userEvent.click(screen.getByRole('button', { name: /Ajustes/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Borrar categoría Ahorro' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('1 gasto usa esta categoría')
+    expect(loadSettings().categories).toContain('Ahorro')
+  })
+
+  it('still shows the category of an expense whose category was deleted', () => {
+    saveSettings({ currency: 'EUR', categories: ['Comida'] })
+    saveExpenses([makeExpense({ category: 'Mascotas', date: '2026-07-15' })])
+    render(<App />)
+
+    expect(screen.getByRole('list', { name: 'Gastos' })).toHaveTextContent('Mascotas')
   })
 
   it('reloads the expenses saved in localStorage', () => {

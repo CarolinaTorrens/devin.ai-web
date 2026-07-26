@@ -1,6 +1,6 @@
-import type { Category, Expense } from '../types'
-import { CATEGORIES } from '../types'
+import type { Expense } from '../types'
 import { isIsoDate } from './dates'
+import { normalizeCategory } from './categories'
 
 export const STORAGE_KEY = 'mis-gastos:v1'
 
@@ -14,13 +14,13 @@ export function parseExpense(value: unknown): Expense | null {
   const { id, amount, category, date, note } = value
   if (typeof id !== 'string' || id === '') return null
   if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) return null
-  if (typeof category !== 'string' || !CATEGORIES.includes(category as Category)) return null
+  if (typeof category !== 'string' || normalizeCategory(category) === '') return null
   if (typeof date !== 'string' || !isIsoDate(date)) return null
 
   return {
     id,
     amount,
-    category: category as Category,
+    category: normalizeCategory(category),
     date,
     note: typeof note === 'string' ? note : '',
   }

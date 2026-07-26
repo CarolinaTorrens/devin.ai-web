@@ -4,7 +4,7 @@ import SummaryCards from './SummaryCards'
 
 describe('SummaryCards', () => {
   it('shows the total, the count and the daily average', () => {
-    render(<SummaryCards totalAmount={70} count={3} averageAmount={10} />)
+    render(<SummaryCards totalAmount={70} count={3} averageAmount={10} currency="EUR" />)
 
     expect(screen.getByText('Total del periodo').nextSibling).toHaveTextContent('70,00')
     expect(screen.getByText('Nº de gastos').nextSibling).toHaveTextContent('3')
@@ -12,7 +12,7 @@ describe('SummaryCards', () => {
   })
 
   it('renders zeroes for an empty period', () => {
-    render(<SummaryCards totalAmount={0} count={0} averageAmount={0} />)
+    render(<SummaryCards totalAmount={0} count={0} averageAmount={0} currency="EUR" />)
     expect(screen.getByText('Nº de gastos').nextSibling).toHaveTextContent('0')
   })
 })

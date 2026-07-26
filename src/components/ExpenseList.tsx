@@ -5,11 +5,12 @@ import { sortByDateDesc } from '../lib/expenses'
 
 interface Props {
   expenses: readonly Expense[]
+  currency: string
   onEdit: (expense: Expense) => void
   onRemove: (id: string) => void
 }
 
-export default function ExpenseList({ expenses, onEdit, onRemove }: Props) {
+export default function ExpenseList({ expenses, currency, onEdit, onRemove }: Props) {
   if (expenses.length === 0) {
     return (
       <p className="py-8 text-center text-sm text-neutral-400">
@@ -32,7 +33,7 @@ export default function ExpenseList({ expenses, onEdit, onRemove }: Props) {
             <p className="text-xs text-neutral-400">{formatDate(expense.date)}</p>
           </div>
           <span className="text-sm font-semibold tabular-nums">
-            {formatCurrency(expense.amount)}
+            {formatCurrency(expense.amount, currency)}
           </span>
           <button
             type="button"

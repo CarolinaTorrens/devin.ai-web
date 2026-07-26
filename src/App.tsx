@@ -4,18 +4,22 @@ import { formatPeriodLabel, periodRange, shiftPeriod, todayIso } from './lib/dat
 import { averagePerDay, filterByPeriod, total, totalsByCategory } from './lib/expenses'
 import { daysInRange } from './lib/range'
 import { useExpenses } from './hooks/useExpenses'
+import { useSettings } from './hooks/useSettings'
 import CategoryBreakdown from './components/CategoryBreakdown'
 import DataControls from './components/DataControls'
 import ExpenseForm from './components/ExpenseForm'
 import ExpenseList from './components/ExpenseList'
 import PeriodTabs from './components/PeriodTabs'
+import SettingsPanel from './components/SettingsPanel'
 import SummaryCards from './components/SummaryCards'
 
 export default function App() {
   const { expenses, add, update, remove, replaceAll } = useExpenses()
+  const { settings, setCurrency, setCategories } = useSettings()
   const [period, setPeriod] = useState<Period>('month')
   const [reference, setReference] = useState(() => todayIso())
   const [editing, setEditing] = useState<Expense | null>(null)
+  const [showSettings, setShowSettings] = useState(false)
 
   const visible = useMemo(
     () => filterByPeriod(expenses, period, reference),
@@ -44,6 +48,7 @@ export default function App() {
         <ExpenseForm
           key={editing?.id ?? 'new'}
           onSubmit={handleSubmit}
+          categories={settings.categories}
           editing={editing}
           onCancelEdit={() => setEditing(null)}
         />
@@ -74,19 +79,43 @@ export default function App() {
           totalAmount={periodTotal}
           count={visible.length}
           averageAmount={averagePerDay(visible, days)}
+          currency={settings.currency}
         />
-        <CategoryBreakdown totals={totalsByCategory(visible)} />
+        <CategoryBreakdown totals={totalsByCategory(visible)} currency={settings.currency} />
       </section>
 
       <section>
         <ExpenseList
           expenses={visible}
+          currency={settings.currency}
           onEdit={setEditing}
           onRemove={(id) => {
             remove(id)
             if (editing?.id === id) setEditing(null)
           }}
         />
+      </section>
+
+      <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+        <button
+          type="button"
+          aria-expanded={showSettings}
+          onClick={() => setShowSettings(!showSettings)}
+          className="text-sm font-medium text-neutral-600 hover:text-neutral-900"
+        >
+          {showSettings ? 'Ocultar ajustes' : 'Ajustes: moneda y categorías'}
+        </button>
+        {showSettings && (
+          <div className="mt-5">
+            <SettingsPanel
+              currency={settings.currency}
+              onCurrencyChange={setCurrency}
+              categories={settings.categories}
+              onCategoriesChange={setCategories}
+              expenses={expenses}
+            />
+          </div>
+        )}
       </section>
 
       <footer className="flex flex-col gap-2 border-t border-neutral-100 pt-5">

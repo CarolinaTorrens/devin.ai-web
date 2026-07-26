@@ -4,6 +4,7 @@ interface Props {
   totalAmount: number
   count: number
   averageAmount: number
+  currency: string
 }
 
 function Card({ label, value }: { label: string; value: string }) {
@@ -15,12 +16,12 @@ function Card({ label, value }: { label: string; value: string }) {
   )
 }
 
-export default function SummaryCards({ totalAmount, count, averageAmount }: Props) {
+export default function SummaryCards({ totalAmount, count, averageAmount, currency }: Props) {
   return (
     <div className="grid gap-3 sm:grid-cols-3">
-      <Card label="Total del periodo" value={formatCurrency(totalAmount)} />
+      <Card label="Total del periodo" value={formatCurrency(totalAmount, currency)} />
       <Card label="Nº de gastos" value={String(count)} />
-      <Card label="Media por día" value={formatCurrency(averageAmount)} />
+      <Card label="Media por día" value={formatCurrency(averageAmount, currency)} />
     </div>
   )
 }
