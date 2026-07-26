@@ -21,7 +21,7 @@ describe('CategoryBreakdown', () => {
     const items = screen.getAllByRole('listitem')
     expect(items).toHaveLength(2)
     expect(items[0]).toHaveTextContent('Ocio')
-    expect(items[0]).toHaveTextContent('60%')
+    expect(items[0]).toHaveTextContent(/60\s%/)
     expect(items[1]).toHaveTextContent('20,00')
   })
 })

@@ -16,11 +16,11 @@ describe('formatCurrency', () => {
 
 describe('formatPercent', () => {
   it('drops decimals for whole numbers', () => {
-    expect(formatPercent(40)).toBe('40%')
-    expect(formatPercent(0)).toBe('0%')
+    expect(formatPercent(40)).toMatch(/^40\s%$/)
+    expect(formatPercent(0)).toMatch(/^0\s%$/)
   })
 
-  it('keeps one decimal otherwise', () => {
-    expect(formatPercent(33.33)).toBe('33.3%')
+  it('keeps at most one decimal, with the Spanish comma separator', () => {
+    expect(formatPercent(33.33)).toMatch(/^33,3\s%$/)
   })
 })

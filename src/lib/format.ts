@@ -9,6 +9,11 @@ export function formatCurrency(amount: number): string {
   return formatter.format(amount)
 }
 
+const percentFormatter = new Intl.NumberFormat('es-ES', {
+  style: 'percent',
+  maximumFractionDigits: 1,
+})
+
 export function formatPercent(share: number): string {
-  return `${share.toFixed(share % 1 === 0 ? 0 : 1)}%`
+  return percentFormatter.format(share / 100)
 }
