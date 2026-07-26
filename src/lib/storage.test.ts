@@ -40,8 +40,13 @@ describe('parseExpense', () => {
     expect(parseExpense({ ...raw, amount: '12.5' })).toBeNull()
   })
 
-  it('rejects unknown categories and invalid dates', () => {
-    expect(parseExpense({ ...raw, category: 'Cripto' })).toBeNull()
+  it('keeps user-created categories and normalizes them', () => {
+    expect(parseExpense({ ...raw, category: '  Mascotas  ' })?.category).toBe('Mascotas')
+  })
+
+  it('rejects empty categories and invalid dates', () => {
+    expect(parseExpense({ ...raw, category: '   ' })).toBeNull()
+    expect(parseExpense({ ...raw, category: 7 })).toBeNull()
     expect(parseExpense({ ...raw, date: '04/07/2026' })).toBeNull()
   })
 })

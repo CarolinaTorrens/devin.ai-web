@@ -4,7 +4,7 @@ import CategoryBreakdown from './CategoryBreakdown'
 
 describe('CategoryBreakdown', () => {
   it('renders nothing without totals', () => {
-    const { container } = render(<CategoryBreakdown totals={[]} />)
+    const { container } = render(<CategoryBreakdown totals={[]} currency="EUR" />)
     expect(container).toBeEmptyDOMElement()
   })
 
@@ -15,6 +15,7 @@ describe('CategoryBreakdown', () => {
           { category: 'Ocio', amount: 30, share: 60 },
           { category: 'Comida', amount: 20, share: 40 },
         ]}
+        currency="EUR"
       />,
     )
 

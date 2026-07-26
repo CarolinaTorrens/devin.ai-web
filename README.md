@@ -29,17 +29,21 @@ Requiere Node.js 22.13+ o 24+.
 - Añadir, editar y eliminar gastos (importe, categoría, fecha y nota).
 - Vistas **Diario / Semanal / Mensual** con navegación al periodo anterior o siguiente.
 - Total del periodo, número de gastos, media por día y desglose por categoría.
+- **Ajustes**: elegir la moneda (EUR, USD, GBP, MXN, ARS, COP, CLP, PEN, BRL, JPY) y crear o borrar
+  categorías. Incluye **Ahorro** de serie. Una categoría con gastos no se puede borrar.
 - Export a JSON/CSV e import desde JSON (las entradas inválidas se descartan).
 
 ## Estructura
 
 ```
 src/
-  lib/        lógica pura: fechas, agregaciones, persistencia, CSV, descargas
-  hooks/      useExpenses (estado + localStorage)
-  components/ UI (formulario, listado, resumen, desglose, export/import)
+  lib/        lógica pura: fechas, agregaciones, persistencia, categorías, monedas, CSV, descargas
+  hooks/      useExpenses y useSettings (estado + localStorage)
+  components/ UI (formulario, listado, resumen, desglose, ajustes, export/import)
   App.tsx     composición y estado de periodo
 ```
+
+Claves de `localStorage`: `mis-gastos:v1` (gastos) y `mis-gastos:settings:v1` (moneda y categorías).
 
 La lógica de dominio vive en `src/lib` sin dependencias de React, por lo que se puede testear de
 forma aislada.

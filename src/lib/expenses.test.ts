@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_CATEGORIES } from '../types'
 import { makeExpense } from '../test/factories'
 import {
   averagePerDay,
@@ -15,30 +16,39 @@ import {
 } from './expenses'
 
 describe('validateDraft', () => {
+  const categories = DEFAULT_CATEGORIES
   const valid = { amount: '12.50', category: 'Comida', date: '2026-07-04' }
 
   it('accepts a well-formed draft', () => {
-    expect(validateDraft(valid)).toEqual({ errors: {}, valid: true })
+    expect(validateDraft(valid, categories)).toEqual({ errors: {}, valid: true })
   })
 
   it('accepts a comma decimal separator', () => {
-    expect(validateDraft({ ...valid, amount: '12,50' }).valid).toBe(true)
+    expect(validateDraft({ ...valid, amount: '12,50' }, categories).valid).toBe(true)
   })
 
   it('rejects empty, non-numeric and non-positive amounts', () => {
-    expect(validateDraft({ ...valid, amount: '' }).errors.amount).toBeDefined()
-    expect(validateDraft({ ...valid, amount: 'abc' }).errors.amount).toBeDefined()
-    expect(validateDraft({ ...valid, amount: '0' }).errors.amount).toBeDefined()
-    expect(validateDraft({ ...valid, amount: '-5' }).errors.amount).toBeDefined()
+    expect(validateDraft({ ...valid, amount: '' }, categories).errors.amount).toBeDefined()
+    expect(validateDraft({ ...valid, amount: 'abc' }, categories).errors.amount).toBeDefined()
+    expect(validateDraft({ ...valid, amount: '0' }, categories).errors.amount).toBeDefined()
+    expect(validateDraft({ ...valid, amount: '-5' }, categories).errors.amount).toBeDefined()
   })
 
-  it('rejects unknown categories and invalid dates', () => {
-    expect(validateDraft({ ...valid, category: 'Cripto' }).errors.category).toBeDefined()
-    expect(validateDraft({ ...valid, date: '04-07-2026' }).errors.date).toBeDefined()
+  it('rejects categories outside the given list, and invalid dates', () => {
+    expect(validateDraft({ ...valid, category: 'Cripto' }, categories).errors.category).toBeDefined()
+    expect(validateDraft({ ...valid, date: '04-07-2026' }, categories).errors.date).toBeDefined()
+  })
+
+  it('accepts a user-created category', () => {
+    expect(validateDraft({ ...valid, category: 'Mascotas' }, ['Mascotas']).valid).toBe(true)
+  })
+
+  it('accepts the built-in Ahorro category', () => {
+    expect(validateDraft({ ...valid, category: 'Ahorro' }, categories).valid).toBe(true)
   })
 
   it('reports every problem at once', () => {
-    const result = validateDraft({ amount: '', category: '', date: '' })
+    const result = validateDraft({ amount: '', category: '', date: '' }, categories)
     expect(Object.keys(result.errors)).toHaveLength(3)
     expect(result.valid).toBe(false)
   })

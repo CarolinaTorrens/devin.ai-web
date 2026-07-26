@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { Category, Expense, ExpenseDraft } from '../types'
-import { CATEGORIES } from '../types'
 import { todayIso } from '../lib/dates'
 import { validateDraft } from '../lib/expenses'
 
 interface Props {
   onSubmit: (draft: ExpenseDraft) => void
+  categories: readonly Category[]
   /** Remount the form (via `key`) to load a different expense into the fields. */
   editing?: Expense | null
   onCancelEdit?: () => void
@@ -18,10 +18,10 @@ interface FormState {
   note: string
 }
 
-function initialState(editing?: Expense | null): FormState {
+function initialState(categories: readonly Category[], editing?: Expense | null): FormState {
   return {
     amount: editing ? String(editing.amount) : '',
-    category: editing ? editing.category : CATEGORIES[0],
+    category: editing ? editing.category : (categories[0] ?? ''),
     date: editing ? editing.date : todayIso(),
     note: editing ? editing.note : '',
   }
@@ -30,23 +30,31 @@ function initialState(editing?: Expense | null): FormState {
 const inputClass =
   'w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900'
 
-export default function ExpenseForm({ onSubmit, editing = null, onCancelEdit }: Props) {
-  const [form, setForm] = useState<FormState>(() => initialState(editing))
+export default function ExpenseForm({
+  onSubmit,
+  categories,
+  editing = null,
+  onCancelEdit,
+}: Props) {
+  const [form, setForm] = useState<FormState>(() => initialState(categories, editing))
   const [errors, setErrors] = useState<ReturnType<typeof validateDraft>['errors']>({})
+
+  /** An expense can reference a category the user deleted afterwards. */
+  const options = categories.includes(form.category) ? categories : [form.category, ...categories]
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
-    const result = validateDraft(form)
+    const result = validateDraft(form, options)
     setErrors(result.errors)
     if (!result.valid) return
 
     onSubmit({
       amount: Number(form.amount.replace(',', '.')),
-      category: form.category as Category,
+      category: form.category,
       date: form.date,
       note: form.note,
     })
-    setForm(initialState())
+    setForm(initialState(categories))
   }
 
   return (
@@ -83,7 +91,7 @@ export default function ExpenseForm({ onSubmit, editing = null, onCancelEdit }: 
           value={form.category}
           onChange={(event) => setForm({ ...form, category: event.target.value })}
         >
-          {CATEGORIES.map((category) => (
+          {options.map((category) => (
             <option key={category} value={category}>
               {category}
             </option>
